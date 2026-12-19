@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SHADOW PROTOCOL — 2D Spy Agent Game</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Title / Command Center Screen -->
+  <div id="titleScreen" class="overlay">
+    <div class="title-shell">
+      <header class="brand-header">
+        <div class="header-left">
+          <div class="brand-kicker"><span class="live-dot"></span> CLASSIFIED // TACTICAL STEALTH-ACTION</div>
+          <h1>SHADOW <span>PROTOCOL</span></h1>
+        </div>
+        <div class="header-chips">
+          <span class="chip">5 OPERATIVES</span>
+          <span class="chip">5 MISSIONS</span>
+          <span class="chip warn">MOTION SENSORS LIVE</span>
+        </div>
+      </header>
+
+      <section class="panel-section">
+        <div class="section-label">01 // SELECT OPERATIVE</div>
+        <div id="agentGrid" class="agent-grid"></div>
+      </section>
+
+      <section class="middle-deck">
+        <div id="agentShowcase" class="showcase-card"></div>
+
+        <div class="mission-panel">
+          <div class="section-label">02 // SELECT MISSION</div>
+          <div id="missionList" class="mission-list"></div>
+          <div class="briefing-box">
+            <div id="briefingTitle" class="briefing-title"></div>
+            <p id="briefingText" class="briefing-text"></p>
+            <div class="tactical-tip">
+              <span class="tip-badge">INTEL</span>
+              Hold <kbd>SHIFT</kbd> to creep silently — normal movement inside a guard's radius or a floor sensor triggers a timed <strong>MOTION ALERT</strong>.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="launch-row">
+        <div class="controls-mini">
+          <span><kbd>WASD</kbd> Move</span>
+          <span><kbd>SHIFT</kbd> Creep</span>
+          <span><kbd>MOUSE</kbd> Aim / Fire</span>
+          <span><kbd>E</kbd> Task / KO</span>
+          <span><kbd>SPACE</kbd> / <kbd>RMB</kbd> Gadget</span>
+          <span><kbd>R</kbd> Reload</span>
+        </div>
+        <button id="deployBtn" class="btn-primary">
+          <span>DEPLOY AGENT</span>
+          <span class="btn-arrow">▸</span>
+        </button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- In-Game HUD -->
+  <div id="hud" class="hud hidden">
+    <div class="hud-top-left hud-card">
+      <div class="hud-mission-head">
+        <span id="hudMissionCode" class="hud-mission-code">OP-01</span>
+        <span id="hudStealth" class="hud-stealth ghost">GHOST</span>
+      </div>
+      <div class="hud-sub-meta">
+        <span id="hudTimer" class="hud-timer">00:00</span>
+        <span id="hudScore" class="hud-score">0 PTS</span>
+      </div>
+      <ul id="hudMissionTasks" class="hud-tasks"></ul>
+      <button id="muteBtn" class="hud-mute">AUDIO: ON [M]</button>
+    </div>
+
+    <div class="hud-bottom-left hud-card">
+      <div class="hud-agent-row">
+        <div id="hudAgentAvatar" class="ag-avatar small"></div>
+        <div class="hud-agent-meta">
+          <div id="hudAgentName" class="hud-agent-name">VIPER</div>
+          <div id="hudWeaponName" class="hud-weapon-name">Mk.23 Whisper</div>
+        </div>
+        <div class="hud-hp-num">
+          <span class="hud-label">HP</span>
+          <strong id="hudHpText">110/110</strong>
+        </div>
+      </div>
+      <div class="hud-bar-track"><div id="hudHpBar" class="hud-bar-fill"></div></div>
+      <div class="hud-meta-row">
+        <div class="hud-ammo-block">
+          <div class="hud-ammo-top">
+            <span class="hud-label">MAG</span>
+            <strong id="hudAmmoText">12/12</strong>
+          </div>
+          <div id="hudAmmoPips" class="ammo-pips"></div>
+        </div>
+        <div class="hud-gadget">
+          <div class="hud-gadget-top">
+            <span id="hudGadgetName" class="hud-label">SMOKE</span>
+            <span id="hudGadgetStatus" class="hud-gadget-status">READY</span>
+          </div>
+          <div class="hud-gadget-track"><div id="hudGadgetBar" class="hud-gadget-fill"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-bottom-center">
+      <div id="hudMotionPill" class="motion-pill state-still">
+        <span class="motion-dot"></span>
+        <span id="hudMotionLabel">MOTION: STILL</span>
+        <div class="motion-track"><div id="hudMotionBar" class="motion-fill"></div></div>
+      </div>
+      <div class="key-dock">
+        <span><kbd>SHIFT</kbd> Creep</span>
+        <span><kbd>E</kbd> Task/KO</span>
+        <span><kbd>SPACE</kbd> Gadget</span>
+        <span><kbd>R</kbd> Reload</span>
+        <span><kbd>ESC</kbd> Pause</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pause Overlay -->
+  <div id="pauseScreen" class="overlay modal hidden">
+    <div class="modal-card">
+      <div class="brand-kicker">OPERATION SUSPENDED</div>
+      <h2>PAUSED</h2>
+      <div class="modal-actions">
+        <button id="resumeBtn" class="btn-primary">RESUME</button>
+        <button id="pauseRestartBtn" class="btn-secondary">RESTART MISSION</button>
+        <button id="pauseMenuBtn" class="btn-ghost">AGENT &amp; MISSION SELECT</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mission Complete Overlay -->
+  <div id="completeScreen" class="overlay modal hidden">
+    <div class="modal-card wide">
+      <div class="brand-kicker">EXFILTRATION CONFIRMED</div>
+      <h2 id="completeTitle">MISSION COMPLETE</h2>
+      <div class="rank-row">
+        <span class="rank-label">OPERATION RATING</span>
+        <div id="completeRank" class="rank-badge rank-S">S</div>
+      </div>
+      <div id="completeStats" class="stats-grid"></div>
+      <div class="modal-actions row">
+        <button id="nextMissionBtn" class="btn-primary">NEXT MISSION</button>
+        <button id="replayBtn" class="btn-secondary">REPLAY</button>
+        <button id="completeMenuBtn" class="btn-ghost">CHANGE AGENT</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Over Overlay -->
+  <div id="gameoverScreen" class="overlay modal hidden">
+    <div class="modal-card">
+      <div class="brand-kicker danger">SIGNAL LOST</div>
+      <h2>AGENT DOWN</h2>
+      <p class="fail-sub">Your position was compromised. Use <kbd>SHIFT</kbd> to creep past motion sensors or deploy another operative.</p>
+      <div class="modal-actions">
+        <button id="retryBtn" class="btn-primary">RETRY MISSION</button>
+        <button id="failMenuBtn" class="btn-secondary">CHANGE AGENT</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="agents.js"></script>
+  <script src="levels.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
